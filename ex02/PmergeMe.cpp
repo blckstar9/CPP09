@@ -31,17 +31,25 @@ namespace
 		}
 	};
 
+	struct VectorNode
+	{
+		int value;
+		std::size_t id;
+		std::size_t nextWinner;
+
+		VectorNode(int nodeValue, std::size_t nodeId, std::size_t winnerIndex)
+			: value(nodeValue), id(nodeId), nextWinner(winnerIndex)
+		{
+		}
+	};
+
 	struct VectorPending
 	{
 		int value;
 		std::size_t id;
-		std::size_t partnerId;
-		bool hasPartner;
 
-		VectorPending(int pendingValue, std::size_t pendingId,
-			std::size_t partnerIndex, bool paired)
-			: value(pendingValue), id(pendingId), partnerId(partnerIndex),
-				hasPartner(paired)
+		VectorPending(int pendingValue, std::size_t pendingId)
+			: value(pendingValue), id(pendingId)
 		{
 		}
 	};
@@ -67,66 +75,60 @@ namespace
 		}
 	};
 
-	struct DequePending
+	struct DequeNode
 	{
 		int value;
 		std::size_t id;
-		std::size_t partnerId;
-		bool hasPartner;
+		std::size_t nextWinner;
 
-		DequePending(int pendingValue, std::size_t pendingId,
-			std::size_t partnerIndex, bool paired)
-			: value(pendingValue), id(pendingId), partnerId(partnerIndex),
-				hasPartner(paired)
+		DequeNode(int nodeValue, std::size_t nodeId, std::size_t winnerIndex)
+			: value(nodeValue), id(nodeId), nextWinner(winnerIndex)
 		{
 		}
 	};
 
-	VectorPair vectorPairForId(const std::vector<VectorPair> &pairs,
-		std::size_t id)
+	struct DequePending
 	{
-		for (std::size_t i = 0; i < pairs.size(); ++i)
+		int value;
+		std::size_t id;
+
+		DequePending(int pendingValue, std::size_t pendingId)
+			: value(pendingValue), id(pendingId)
 		{
-			if (pairs[i].largeId == id)
-				return pairs[i];
 		}
-		throw std::runtime_error("Error");
+	};
+
+	void vectorFenwickAdd(std::vector<std::size_t> &bit, std::size_t index)
+	{
+		for (std::size_t i = index + 1; i < bit.size(); i += i & (~i + 1))
+			++bit[i];
 	}
 
-	DequePair dequePairForId(const std::deque<DequePair> &pairs,
-		std::size_t id)
+	std::size_t vectorFenwickSum(const std::vector<std::size_t> &bit,
+		std::size_t index)
 	{
-		for (std::size_t i = 0; i < pairs.size(); ++i)
-		{
-			if (pairs[i].largeId == id)
-				return pairs[i];
-		}
-		throw std::runtime_error("Error");
+		std::size_t sum = 0;
+		for (std::size_t i = index + 1; i > 0; i -= i & (~i + 1))
+			sum += bit[i];
+		return sum;
 	}
 
-	std::size_t vectorPartnerPosition(const std::vector<std::size_t> &chainIds,
-		std::size_t partnerId)
+	void dequeFenwickAdd(std::deque<std::size_t> &bit, std::size_t index)
 	{
-		for (std::size_t i = 0; i < chainIds.size(); ++i)
-		{
-			if (chainIds[i] == partnerId)
-				return i;
-		}
-		throw std::runtime_error("Error");
+		for (std::size_t i = index + 1; i < bit.size(); i += i & (~i + 1))
+			++bit[i];
 	}
 
-	std::size_t dequePartnerPosition(const std::deque<std::size_t> &chainIds,
-		std::size_t partnerId)
+	std::size_t dequeFenwickSum(const std::deque<std::size_t> &bit,
+		std::size_t index)
 	{
-		for (std::size_t i = 0; i < chainIds.size(); ++i)
-		{
-			if (chainIds[i] == partnerId)
-				return i;
-		}
-		throw std::runtime_error("Error");
+		std::size_t sum = 0;
+		for (std::size_t i = index + 1; i > 0; i -= i & (~i + 1))
+			sum += bit[i];
+		return sum;
 	}
 
-	std::size_t vectorInsertionPosition(const std::vector<int> &chain,
+	std::size_t vectorInsertionPosition(const std::vector<VectorNode> &chain,
 		int value, std::size_t end)
 	{
 		std::size_t first = 0;
@@ -134,7 +136,7 @@ namespace
 		while (first < last)
 		{
 			std::size_t middle = first + (last - first) / 2;
-			if (chain[middle] < value)
+			if (chain[middle].value < value)
 				first = middle + 1;
 			else
 				last = middle;
@@ -142,7 +144,7 @@ namespace
 		return first;
 	}
 
-	std::size_t dequeInsertionPosition(const std::deque<int> &chain,
+	std::size_t dequeInsertionPosition(const std::deque<DequeNode> &chain,
 		int value, std::size_t end)
 	{
 		std::size_t first = 0;
@@ -150,7 +152,7 @@ namespace
 		while (first < last)
 		{
 			std::size_t middle = first + (last - first) / 2;
-			if (chain[middle] < value)
+			if (chain[middle].value < value)
 				first = middle + 1;
 			else
 				last = middle;
@@ -190,9 +192,9 @@ namespace
 				smallId = largeId;
 				largeId = temporaryId;
 			}
+			maximaIds.push_back(pairs.size());
 			pairs.push_back(VectorPair(small, large, smallId, largeId));
 			maxima.push_back(large);
-			maximaIds.push_back(largeId);
 		}
 
 		bool hasStraggler = items.size() % 2 != 0;
@@ -205,31 +207,24 @@ namespace
 		}
 
 		VectorResult sortedMaxima = fordJohnsonVector(maxima, maximaIds);
-		std::vector<VectorPair> orderedPairs;
-		orderedPairs.reserve(pairs.size());
-		for (std::size_t i = 0; i < sortedMaxima.values.size(); ++i)
-			orderedPairs.push_back(vectorPairForId(pairs, sortedMaxima.ids[i]));
+		std::size_t pairedCount = sortedMaxima.ids.size();
 
-		std::vector<int> chain;
-		std::vector<std::size_t> chainIds;
+		std::vector<VectorNode> chain;
 		std::vector<VectorPending> pending;
 		chain.reserve(items.size());
-		chainIds.reserve(items.size());
-		pending.reserve(items.size() / 2 + (hasStraggler ? 1 : 0));
-		for (std::size_t i = 0; i < orderedPairs.size(); ++i)
+		pending.reserve(pairedCount + (hasStraggler ? 1 : 0));
+		for (std::size_t i = 0; i < pairedCount; ++i)
 		{
-			pending.push_back(VectorPending(orderedPairs[i].small,
-				orderedPairs[i].smallId, orderedPairs[i].largeId, true));
+			const VectorPair &pair = pairs[sortedMaxima.ids[i]];
+			pending.push_back(VectorPending(pair.small, pair.smallId));
 			if (i == 0)
-			{
-				chain.push_back(orderedPairs[i].small);
-				chainIds.push_back(orderedPairs[i].smallId);
-			}
-			chain.push_back(orderedPairs[i].large);
-			chainIds.push_back(orderedPairs[i].largeId);
+				chain.push_back(VectorNode(pair.small, pair.smallId, 0));
+			chain.push_back(VectorNode(pair.large, pair.largeId, i));
 		}
 		if (hasStraggler)
-			pending.push_back(VectorPending(straggler, stragglerId, 0, false));
+			pending.push_back(VectorPending(straggler, stragglerId));
+
+		std::vector<std::size_t> shifts(pairedCount + 1, 0);
 
 		// Insert pending values in descending Jacobsthal blocks: 3,2; 5,4; 11...6.
 		std::size_t lowerJacobsthal = 1;
@@ -241,14 +236,20 @@ namespace
 				blockEnd = pending.size();
 			for (std::size_t index = blockEnd; index > lowerJacobsthal; --index)
 			{
-				const VectorPending &current = pending[index - 1];
+				std::size_t pendingIndex = index - 1;
+				const VectorPending &current = pending[pendingIndex];
 				std::size_t searchEnd = chain.size();
-				if (current.hasPartner)
-					searchEnd = vectorPartnerPosition(chainIds, current.partnerId);
+				if (pendingIndex < pairedCount)
+					searchEnd = pendingIndex + 1
+						+ vectorFenwickSum(shifts, pendingIndex);
 				std::size_t position = vectorInsertionPosition(chain,
 					current.value, searchEnd);
-				chain.insert(chain.begin() + position, current.value);
-				chainIds.insert(chainIds.begin() + position, current.id);
+				std::size_t nextWinner = (position < chain.size())
+					? chain[position].nextWinner : pairedCount;
+				chain.insert(chain.begin() + position,
+					VectorNode(current.value, current.id, nextWinner));
+				if (nextWinner < pairedCount)
+					vectorFenwickAdd(shifts, nextWinner);
 			}
 			if (blockEnd == pending.size())
 				break;
@@ -259,8 +260,13 @@ namespace
 		}
 
 		VectorResult result;
-		result.values.swap(chain);
-		result.ids.swap(chainIds);
+		result.values.reserve(chain.size());
+		result.ids.reserve(chain.size());
+		for (std::size_t i = 0; i < chain.size(); ++i)
+		{
+			result.values.push_back(chain[i].value);
+			result.ids.push_back(chain[i].id);
+		}
 		return result;
 	}
 
@@ -293,9 +299,9 @@ namespace
 				smallId = largeId;
 				largeId = temporaryId;
 			}
+			maximaIds.push_back(pairs.size());
 			pairs.push_back(DequePair(small, large, smallId, largeId));
 			maxima.push_back(large);
-			maximaIds.push_back(largeId);
 		}
 
 		bool hasStraggler = items.size() % 2 != 0;
@@ -308,27 +314,22 @@ namespace
 		}
 
 		DequeResult sortedMaxima = fordJohnsonDeque(maxima, maximaIds);
-		std::deque<DequePair> orderedPairs;
-		for (std::size_t i = 0; i < sortedMaxima.values.size(); ++i)
-			orderedPairs.push_back(dequePairForId(pairs, sortedMaxima.ids[i]));
+		std::size_t pairedCount = sortedMaxima.ids.size();
 
-		std::deque<int> chain;
-		std::deque<std::size_t> chainIds;
+		std::deque<DequeNode> chain;
 		std::deque<DequePending> pending;
-		for (std::size_t i = 0; i < orderedPairs.size(); ++i)
+		for (std::size_t i = 0; i < pairedCount; ++i)
 		{
-			pending.push_back(DequePending(orderedPairs[i].small,
-				orderedPairs[i].smallId, orderedPairs[i].largeId, true));
+			const DequePair &pair = pairs[sortedMaxima.ids[i]];
+			pending.push_back(DequePending(pair.small, pair.smallId));
 			if (i == 0)
-			{
-				chain.push_back(orderedPairs[i].small);
-				chainIds.push_back(orderedPairs[i].smallId);
-			}
-			chain.push_back(orderedPairs[i].large);
-			chainIds.push_back(orderedPairs[i].largeId);
+				chain.push_back(DequeNode(pair.small, pair.smallId, 0));
+			chain.push_back(DequeNode(pair.large, pair.largeId, i));
 		}
 		if (hasStraggler)
-			pending.push_back(DequePending(straggler, stragglerId, 0, false));
+			pending.push_back(DequePending(straggler, stragglerId));
+
+		std::deque<std::size_t> shifts(pairedCount + 1, 0);
 
 		// Keep the deque path's Jacobsthal schedule explicit and independent.
 		std::size_t lowerJacobsthal = 1;
@@ -340,14 +341,20 @@ namespace
 				blockEnd = pending.size();
 			for (std::size_t index = blockEnd; index > lowerJacobsthal; --index)
 			{
-				const DequePending &current = pending[index - 1];
+				std::size_t pendingIndex = index - 1;
+				const DequePending &current = pending[pendingIndex];
 				std::size_t searchEnd = chain.size();
-				if (current.hasPartner)
-					searchEnd = dequePartnerPosition(chainIds, current.partnerId);
+				if (pendingIndex < pairedCount)
+					searchEnd = pendingIndex + 1
+						+ dequeFenwickSum(shifts, pendingIndex);
 				std::size_t position = dequeInsertionPosition(chain,
 					current.value, searchEnd);
-				chain.insert(chain.begin() + position, current.value);
-				chainIds.insert(chainIds.begin() + position, current.id);
+				std::size_t nextWinner = (position < chain.size())
+					? chain[position].nextWinner : pairedCount;
+				chain.insert(chain.begin() + position,
+					DequeNode(current.value, current.id, nextWinner));
+				if (nextWinner < pairedCount)
+					dequeFenwickAdd(shifts, nextWinner);
 			}
 			if (blockEnd == pending.size())
 				break;
@@ -358,8 +365,11 @@ namespace
 		}
 
 		DequeResult result;
-		result.values.swap(chain);
-		result.ids.swap(chainIds);
+		for (std::size_t i = 0; i < chain.size(); ++i)
+		{
+			result.values.push_back(chain[i].value);
+			result.ids.push_back(chain[i].id);
+		}
 		return result;
 	}
 
