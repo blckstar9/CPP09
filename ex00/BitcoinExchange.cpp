@@ -5,6 +5,7 @@
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <iomanip>
 
 namespace
 {
@@ -173,6 +174,7 @@ void BitcoinExchange::processFile(const std::string &inputPath) const
 	}
 
 	std::string line;
+	std::cout << std::setprecision(10);
 	while (std::getline(input, line))
 	{
 		std::string originalLine = line;
