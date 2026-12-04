@@ -14,6 +14,30 @@ namespace
 	{
 		std::vector<int> values;
 		std::vector<std::size_t> ids;
+
+		VectorResult()
+			: values(), ids()
+		{
+		}
+
+		VectorResult(const VectorResult &other)
+			: values(other.values), ids(other.ids)
+		{
+		}
+
+		VectorResult &operator=(const VectorResult &other)
+		{
+			if (this != &other)
+			{
+				values = other.values;
+				ids = other.ids;
+			}
+			return *this;
+		}
+
+		~VectorResult()
+		{
+		}
 	};
 
 	struct VectorPair
@@ -29,6 +53,33 @@ namespace
 				largeId(largeIndex)
 		{
 		}
+
+		VectorPair()
+			: small(0), large(0), smallId(0), largeId(0)
+		{
+		}
+
+		VectorPair(const VectorPair &other)
+			: small(other.small), large(other.large), smallId(other.smallId),
+				largeId(other.largeId)
+		{
+		}
+
+		VectorPair &operator=(const VectorPair &other)
+		{
+			if (this != &other)
+			{
+				small = other.small;
+				large = other.large;
+				smallId = other.smallId;
+				largeId = other.largeId;
+			}
+			return *this;
+		}
+
+		~VectorPair()
+		{
+		}
 	};
 
 	struct VectorNode
@@ -39,6 +90,31 @@ namespace
 
 		VectorNode(int nodeValue, std::size_t nodeId, std::size_t winnerIndex)
 			: value(nodeValue), id(nodeId), nextWinner(winnerIndex)
+		{
+		}
+
+		VectorNode()
+			: value(0), id(0), nextWinner(0)
+		{
+		}
+
+		VectorNode(const VectorNode &other)
+			: value(other.value), id(other.id), nextWinner(other.nextWinner)
+		{
+		}
+
+		VectorNode &operator=(const VectorNode &other)
+		{
+			if (this != &other)
+			{
+				value = other.value;
+				id = other.id;
+				nextWinner = other.nextWinner;
+			}
+			return *this;
+		}
+
+		~VectorNode()
 		{
 		}
 	};
@@ -52,12 +128,60 @@ namespace
 			: value(pendingValue), id(pendingId)
 		{
 		}
+
+		VectorPending()
+			: value(0), id(0)
+		{
+		}
+
+		VectorPending(const VectorPending &other)
+			: value(other.value), id(other.id)
+		{
+		}
+
+		VectorPending &operator=(const VectorPending &other)
+		{
+			if (this != &other)
+			{
+				value = other.value;
+				id = other.id;
+			}
+			return *this;
+		}
+
+		~VectorPending()
+		{
+		}
 	};
 
 	struct DequeResult
 	{
 		std::deque<int> values;
 		std::deque<std::size_t> ids;
+
+		DequeResult()
+			: values(), ids()
+		{
+		}
+
+		DequeResult(const DequeResult &other)
+			: values(other.values), ids(other.ids)
+		{
+		}
+
+		DequeResult &operator=(const DequeResult &other)
+		{
+			if (this != &other)
+			{
+				values = other.values;
+				ids = other.ids;
+			}
+			return *this;
+		}
+
+		~DequeResult()
+		{
+		}
 	};
 
 	struct DequePair
@@ -73,6 +197,33 @@ namespace
 				largeId(largeIndex)
 		{
 		}
+
+		DequePair()
+			: small(0), large(0), smallId(0), largeId(0)
+		{
+		}
+
+		DequePair(const DequePair &other)
+			: small(other.small), large(other.large), smallId(other.smallId),
+				largeId(other.largeId)
+		{
+		}
+
+		DequePair &operator=(const DequePair &other)
+		{
+			if (this != &other)
+			{
+				small = other.small;
+				large = other.large;
+				smallId = other.smallId;
+				largeId = other.largeId;
+			}
+			return *this;
+		}
+
+		~DequePair()
+		{
+		}
 	};
 
 	struct DequeNode
@@ -85,6 +236,31 @@ namespace
 			: value(nodeValue), id(nodeId), nextWinner(winnerIndex)
 		{
 		}
+
+		DequeNode()
+			: value(0), id(0), nextWinner(0)
+		{
+		}
+
+		DequeNode(const DequeNode &other)
+			: value(other.value), id(other.id), nextWinner(other.nextWinner)
+		{
+		}
+
+		DequeNode &operator=(const DequeNode &other)
+		{
+			if (this != &other)
+			{
+				value = other.value;
+				id = other.id;
+				nextWinner = other.nextWinner;
+			}
+			return *this;
+		}
+
+		~DequeNode()
+		{
+		}
 	};
 
 	struct DequePending
@@ -94,6 +270,30 @@ namespace
 
 		DequePending(int pendingValue, std::size_t pendingId)
 			: value(pendingValue), id(pendingId)
+		{
+		}
+
+		DequePending()
+			: value(0), id(0)
+		{
+		}
+
+		DequePending(const DequePending &other)
+			: value(other.value), id(other.id)
+		{
+		}
+
+		DequePending &operator=(const DequePending &other)
+		{
+			if (this != &other)
+			{
+				value = other.value;
+				id = other.id;
+			}
+			return *this;
+		}
+
+		~DequePending()
 		{
 		}
 	};
