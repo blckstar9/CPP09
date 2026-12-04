@@ -219,4 +219,6 @@ void BitcoinExchange::processFile(const std::string &inputPath) const
 		--rate;
 		std::cout << date << " => " << value << " = " << value * rate->second << '\n';
 	}
+	if (input.bad())
+        std::cerr << "Error: could not open file.\n";
 }

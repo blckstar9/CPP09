@@ -462,7 +462,7 @@ void PmergeMe::process(const std::vector<int> &input) const
 
 	std::cout << "Before:";
 	printInput(input);
-	std::cout << "\nAfter: ";
+	std::cout << "\nAfter:";
 	printVector(vectorResult.values);
 	std::cout << "\nTime to process a range of " << input.size()
 		<< " elements with std::vector : " << std::fixed

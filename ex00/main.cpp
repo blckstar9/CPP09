@@ -16,7 +16,7 @@ int main(int argc, char **argv)
 	std::string databasePath = "data.csv";
 	std::ifstream database(databasePath.c_str());
 	if (!database.is_open())
-		databasePath = "../data.csv";
+		databasePath = "ex00/data.csv";
 
 	try
 	{
